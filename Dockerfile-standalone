@@ -1,20 +1,12 @@
-ARG ALPINE_VERSION=3.20
-ARG GO_ALPINE_VERSION=3.20
-ARG GO_VERSION=1.23
-ARG XCPUTRANSLATE_VERSION=v0.6.0
-ARG GOLANGCI_LINT_VERSION=v1.61.0
-ARG MOCKGEN_VERSION=v1.6.0
-ARG BUILDPLATFORM=linux/amd64
-
-FROM golang:1.23-alpine3.20 AS build
-RUN apk --update add g++ findutils
+FROM golang:1.27.4-alpine AS build
 WORKDIR /tmp/gobuild
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . ./
-RUN go build -trimpath -o gluetun-exporter main.go
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o gluetun-exporter main.go
 
-FROM golang:1.23-alpine3.20
+# static binary only: no Go toolchain or OS packages in the runtime image (the upstream image shipped golang:1.23-alpine)
+FROM gcr.io/distroless/static-debian12
 
 COPY --from=build /tmp/gobuild/gluetun-exporter /opt/gluetun-exporter
 
