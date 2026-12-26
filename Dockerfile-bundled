@@ -6,7 +6,7 @@ RUN go mod download
 COPY . ./
 RUN go build -trimpath -o gluetun-exporter main.go
 
-FROM qmcgaw/gluetun@sha256:c68dedb689c7630c0caf03ef39f1a608292e44b68ea577a9932b7c2f7feaf863
+FROM qmcgaw/gluetun@sha256:b043245a3e2d7b343db5f8fb217637d4679ad5f25df3902acd43bd2a3d310db5
 
 COPY --from=build /tmp/gobuild/gluetun-exporter /opt/gluetun-exporter
 COPY entrypoint.sh /entrypoint.sh
